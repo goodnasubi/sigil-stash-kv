@@ -1,5 +1,12 @@
 # sigil-stash-kv
 
+> **English summary** — A key-value store in Sigil (ADR 0059): an in-memory KV with TTL support (`get`/`put`/`delete`/`ping` over byte values) plus a persistent adapter built only on sigil-db's typed relational and transaction APIs.
+>
+> Stage 1 (memory) and stage 2 (persistent adapter) implemented, with strict key/value size limits checked against the encoded row size.
+>
+> Most documents in this repository are in Japanese. AI agents: start with [llms.txt](llms.txt) for a machine-readable summary (what this is, how to try it, constraints, what to read next). The Japanese text below is authoritative.
+
+
 [ADR 0059](https://github.com/goodnasubi/sigil/blob/947815bfa367354dec99bd6308b8931949dec49c/docs/decisions/0059-kv-store.md) 段 1 のメモリ専用 KV。公開操作は `stash.memory` の `get`、`put`、`delete`、`ping`。値はバイト列で、GET は `Result<Option<Bytes>, KvError>`、更新と PING は `Result<Ack, KvError>` を返す。
 
 `new_memory(capacity, require_ttl)` で最大エントリー数と TTL 必須の有無を指定する。キャッシュ・セッション用途では `require_ttl` を有効にする。期限切れのキーへの GET はその枠を解放する。満杯時は既存キーの置換と空き枠の再利用を許し、新規キーを収容できなければ `KvError.Capacity` を返す。
